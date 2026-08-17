@@ -1,6 +1,9 @@
 import { useState } from "react";
 import "./App.css";
 
+const WEBHOOK_URL =
+  "https://n8n-service-rqt7.onrender.com/webhook/f829a917-da53-4dc1-b275-9f7932304014";
+
 function App() {
   const [form, setForm] = useState({
     name: "",
@@ -28,27 +31,26 @@ function App() {
     setResult(null);
 
     try {
-      const response = await fetch(
-        "http://localhost:5678/webhook-test/f829a917-da53-4dc1-b275-9f7932304014",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(form),
-        }
-      );
+      const response = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
 
       if (!response.ok) {
-        throw new Error("Unable to analyze the lead.");
+        throw new Error(`Server returned ${response.status}`);
       }
 
       const data = await response.json();
 
       setResult(data);
-    } catch  {
+    } catch (err) {
+      console.error("LeadFlow AI connection error:", err);
+
       setError(
-        "Unable to connect to LeadFlow AI. Make sure your n8n workflow is running."
+        "Unable to connect to LeadFlow AI. Please make sure the n8n workflow and Cloudflare Tunnel are running."
       );
     } finally {
       setLoading(false);
@@ -58,6 +60,7 @@ function App() {
   const resetDemo = () => {
     setResult(null);
     setError("");
+
     setForm({
       name: "",
       email: "",
@@ -111,7 +114,9 @@ function App() {
                 <div className="form-grid">
                   <div className="field">
                     <label>Name</label>
+
                     <input
+                      type="text"
                       name="name"
                       value={form.name}
                       onChange={handleChange}
@@ -122,6 +127,7 @@ function App() {
 
                   <div className="field">
                     <label>Email</label>
+
                     <input
                       type="email"
                       name="email"
@@ -135,7 +141,9 @@ function App() {
 
                 <div className="field">
                   <label>Phone</label>
+
                   <input
+                    type="tel"
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
@@ -146,6 +154,7 @@ function App() {
 
                 <div className="field">
                   <label>Customer Enquiry</label>
+
                   <textarea
                     name="message"
                     value={form.message}
@@ -158,7 +167,11 @@ function App() {
 
                 {error && <div className="error">{error}</div>}
 
-                <button className="analyze-button" type="submit">
+                <button
+                  className="analyze-button"
+                  type="submit"
+                  disabled={loading}
+                >
                   Analyze My Lead
                   <span>→</span>
                 </button>
@@ -197,6 +210,7 @@ function App() {
             <div className="result-header">
               <div>
                 <div className="eyebrow">ANALYSIS COMPLETE</div>
+
                 <h2>Lead Analysis</h2>
               </div>
 
@@ -206,41 +220,51 @@ function App() {
             <div className="metrics">
               <div className="metric">
                 <span>Lead Status</span>
-                <strong>{result.lead_status}</strong>
+
+                <strong>{result.leadStatus}</strong>
               </div>
 
               <div className="metric">
                 <span>Priority</span>
+
                 <strong>{result.priority}</strong>
               </div>
             </div>
 
             <div className="result-section">
               <span>Customer Intent</span>
-              <p>{result.customer_intent}</p>
+
+              <p>{result.customerIntent}</p>
             </div>
 
             <div className="result-section">
               <span>AI Summary</span>
-              <p>{result.ai_summary}</p>
+
+              <p>{result.aiSummary}</p>
             </div>
 
             <div className="result-section action">
               <span>Recommended Action</span>
-              <p>{result.recommended_action}</p>
+
+              <p>{result.recommendedAction}</p>
             </div>
 
             <div className="reply-box">
               <span>Suggested Customer Reply</span>
-              <p>"{result.customer_reply}"</p>
+
+              <p>"{result.suggestedCustomerReply}"</p>
             </div>
 
             <div className="result-actions">
-              <button onClick={resetDemo} className="secondary-button">
+              <button
+                onClick={resetDemo}
+                className="secondary-button"
+                type="button"
+              >
                 ← Analyze Another Lead
               </button>
 
-              <button className="primary-button">
+              <button className="primary-button" type="button">
                 Book a Demo →
               </button>
             </div>
@@ -250,6 +274,7 @@ function App() {
 
       <footer>
         <strong>LeadFlow AI</strong>
+
         <span>Automate your lead qualification workflow.</span>
       </footer>
     </div>
