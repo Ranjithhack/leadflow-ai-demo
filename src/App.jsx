@@ -50,7 +50,7 @@ function App() {
       console.error("LeadFlow AI connection error:", err);
 
       setError(
-        "Unable to connect to LeadFlow AI. Please make sure the n8n workflow and Cloudflare Tunnel are running."
+        "Unable to connect to LeadFlow AI. Please try again in a moment."
       );
     } finally {
       setLoading(false);
@@ -172,7 +172,7 @@ function App() {
                   type="submit"
                   disabled={loading}
                 >
-                  Analyze My Lead
+                  {loading ? "Analyzing..." : "Analyze My Lead"}
                   <span>→</span>
                 </button>
               </form>
@@ -220,38 +220,32 @@ function App() {
             <div className="metrics">
               <div className="metric">
                 <span>Lead Status</span>
-
                 <strong>{result.leadStatus}</strong>
               </div>
 
               <div className="metric">
                 <span>Priority</span>
-
                 <strong>{result.priority}</strong>
               </div>
             </div>
 
             <div className="result-section">
               <span>Customer Intent</span>
-
               <p>{result.customerIntent}</p>
             </div>
 
             <div className="result-section">
               <span>AI Summary</span>
-
               <p>{result.aiSummary}</p>
             </div>
 
             <div className="result-section action">
               <span>Recommended Action</span>
-
               <p>{result.recommendedAction}</p>
             </div>
 
             <div className="reply-box">
               <span>Suggested Customer Reply</span>
-
               <p>"{result.suggestedCustomerReply}"</p>
             </div>
 
@@ -274,7 +268,6 @@ function App() {
 
       <footer>
         <strong>LeadFlow AI</strong>
-
         <span>Automate your lead qualification workflow.</span>
       </footer>
     </div>
